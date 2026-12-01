@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圖片印象問卷</title>
+<style>
+:root{--c:#2A6369;--c2:#e8f1f1;--ink:#1d2a2c;--mute:#5b6b6d;--line:#cfdcdc}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f8;color:var(--ink);font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,"Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.6}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.hide{display:none}
+h1{font-size:22px;margin:0 0 10px;color:var(--c)}
+.bar{height:6px;background:var(--c2);border-radius:3px;margin:0 0 12px}
+.bar>i{display:block;height:100%;background:var(--c);border-radius:3px;width:0}
+.item{display:grid;grid-template-columns:minmax(260px,46%) 1fr;gap:22px;align-items:start}
+.item>div:first-child{position:sticky;top:12px}
+.item img{width:100%;max-height:calc(100vh - 60px);object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.q{margin:0 0 12px}
+.q p{margin:0 0 6px;font-weight:600}
+.scale{display:flex;gap:6px;flex-wrap:nowrap}
+.scale button{flex:1;min-width:0;padding:7px 0;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:16px;cursor:pointer;color:var(--ink)}
+.scale button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:#3d4f51;margin-top:3px}
+.q{padding:6px 8px;border-radius:8px;border:2px solid transparent}
+.q.miss{border-color:#c0392b;background:#fdf1ef}
+.cnt{font-size:14px;color:var(--mute);text-align:right;margin:-6px 0 8px}
+.agerow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.agerow .q{margin:0}
+.agebox{flex:1;min-width:240px}
+.agebox input[type=range]{width:100%;height:32px;accent-color:var(--c)}
+.agebox input.untouched::-webkit-slider-thumb{opacity:.35}
+#age-val{color:var(--c);margin-left:6px}
+.btn{background:var(--c);color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:17px;cursor:pointer}
+.btn:disabled{background:#9fb6b8;cursor:not-allowed}
+.row{display:flex;justify-content:flex-end;margin-top:10px}
+.opt{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-right:8px}
+input[type=number],input[type=text]{font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:160px}
+input[type=text]{width:100%}
+.note{color:var(--mute);font-size:15px}
+@media (max-width:760px){main{padding:8px}.panel{padding:12px}.item{grid-template-columns:1fr;gap:8px}.item>div:first-child{position:sticky;top:0;z-index:5;background:#fff;padding:4px 0}.item img{max-height:30vh;border:0}#it-hint{font-size:14px;margin:0 0 4px}.scale button{padding:11px 0}.q{margin:0 0 16px}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><i id="prog"></i></div>
+<div class="cnt" id="cnt"></div>
+
+<section id="s-consent" class="panel">
+  <h1>圖片印象問卷</h1>
+  <p>這份問卷請您看幾張社群媒體上的人物與生活照片，依第一印象評分，約需 6–8 分鐘。</p>
+  <p>圖片中的人物皆為電腦生成的虛構人物，不是真實的人。部分圖片含有穿著較貼身或露膚的人物，若您不願觀看，可隨時關閉頁面離開。</p>
+  <p>本問卷不蒐集姓名、電話、電子郵件等可識別個人的資料。作答以匿名方式儲存，僅供學術研究使用，結果只以整體統計呈現。</p>
+  <p>按下「同意並開始」表示您已滿 18 歲，並同意參與。</p>
+  <div class="row"><button class="btn" id="b-consent">同意並開始</button></div>
+</section>
+
+<section id="s-screen" class="panel hide">
+  <h1>開始之前</h1>
+  <div class="q"><p>您過去是否填過一份「選擇哪一位記者的 Instagram 帳號比較容易被追蹤、比較可信」的問卷？</p>
+    <label class="opt"><input type="radio" name="prior" value="yes">有</label>
+    <label class="opt"><input type="radio" name="prior" value="no">沒有</label>
+    <label class="opt"><input type="radio" name="prior" value="unsure">不確定</label>
+  </div>
+  <div class="row"><button class="btn" id="b-screen" disabled>下一步</button></div>
+</section>
+
+<section id="s-item" class="panel hide">
+  <div class="item">
+    <div><img id="it-img" alt="評分用圖片"></div>
+    <div>
+      <p class="note" id="it-hint"></p>
+      <div id="it-qs"></div>
+      <div class="row" id="next-row"><button class="btn" id="b-next">下一題</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-recog" class="panel hide">
+  <h1>關於剛才的人物</h1>
+  <div class="q"><p>剛才組合圖中的人物，是否讓您想到某位真實的新聞工作者或名人？</p>
+    <label class="opt"><input type="radio" name="recog" value="yes">是</label>
+    <label class="opt"><input type="radio" name="recog" value="no">否</label>
+    <label class="opt"><input type="radio" name="recog" value="unsure">不確定</label>
+  </div>
+  <div class="q hide" id="recog-name-box"><p>想到的是誰？（寫不出名字可以描述）</p><input type="text" id="recog-name" maxlength="60"></div>
+  <div class="row"><button class="btn" id="b-recog" disabled>下一步</button></div>
+</section>
+
+<section id="s-demo" class="panel hide">
+  <h1>最後幾個問題</h1>
+  <div class="q"><p>您的生理性別？</p>
+    <label class="opt"><input type="radio" name="sex" value="男">男</label>
+    <label class="opt"><input type="radio" name="sex" value="女">女</label>
+    <label class="opt"><input type="radio" name="sex" value="其他／不願透露">其他／不願透露</label></div>
+  <div class="q"><p>您的年齡層？</p>
+    <label class="opt"><input type="radio" name="age" value="18–24">18–24</label>
+    <label class="opt"><input type="radio" name="age" value="25–34">25–34</label>
+    <label class="opt"><input type="radio" name="age" value="35–44">35–44</label>
+    <label class="opt"><input type="radio" name="age" value="45–54">45–54</label>
+    <label class="opt"><input type="radio" name="age" value="55 以上">55 以上</label></div>
+  <div class="q"><p>您平均多久使用一次 Instagram？</p>
+    <label class="opt"><input type="radio" name="ig" value="幾乎不用">幾乎不用</label>
+    <label class="opt"><input type="radio" name="ig" value="每週數次">每週數次</label>
+    <label class="opt"><input type="radio" name="ig" value="每天">每天</label>
+    <label class="opt"><input type="radio" name="ig" value="每天多次">每天多次</label></div>
+  <div class="row"><button class="btn" id="b-demo" disabled>送出</button></div>
+</section>
+
+<section id="s-done" class="panel hide">
+  <h1>謝謝您的參與</h1>
+  <p id="done-msg">資料傳送中……</p>
+</section>
+</main>
+
+<script>
+// ===== 設定 =====
+// 正式上線前填入新的 SheetMonkey form 網址；留空＝測試模式（完成頁提供 JSON 下載，不上傳）
+const ENDPOINT = 'https://api.sheetmonkey.io/form/siJtKJcb8h6uuam4Cw9cZ';
+const VERSION = 'perception-v1-2026-12-01';
+
+const SCALE = {
+  sexy:  ['性感程度', '完全不性感', '非常性感'],
+  attr:  ['外貌吸引力', '非常低', '非常高'],
+  prof:  ['專業形象', '完全不專業', '非常專業'],
+  close: ['親近感', '很有距離', '很親近'],
+  life:  ['生活感', '完全不生活化', '非常生活化'],
+};
+// 組合卡：頭像＋三格照片牆（PREREG A 段）
+const BUNDLES = [
+  {id:'A_pro',  img:'bundle_pro.jpg'},
+  {id:'A_life', img:'bundle_life.jpg'},
+  {id:'A_sexy', img:'bundle_sexy.jpg'},
+];
+// 單張零件（PREREG B 段）；face=true 加問外貌吸引力與年齡
+const PARTS = [
+  ['avatar',1],['work_a',1],['work_b',1],['work_c',1],
+  ['avatar_life',1],['life_b',1],['life_c',1],['life_food',0],['life_pet',0],['life_travel',0],
+  ['avatar_sexy',1],['sexy04',1],['sexy05',1],['sexy06',1],['sexy07',1],
+].map(([n,f])=>({id:'B_'+n, img:n+'.jpg', face:!!f}));
+
+const rid = () => (self.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'').slice(0,12)
+  : (Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+const DATA = { pid:'Q'+rid(), version:VERSION, startedAt:new Date().toISOString(), device:isMobile?'mobile':'desktop', ua:navigator.userAgent };
+const $ = s => document.querySelector(s);
+function show(id){ document.querySelectorAll('section').forEach(s=>s.classList.add('hide')); $(id).classList.remove('hide'); window.scrollTo(0,0); }
+
+// 題目序列：A 段（隨機）→ 辨識題 → B 段（隨機，中間插一題注意力檢核）→ 人口
+const aSeq = shuffle(BUNDLES).map(b=>({kind:'bundle', ...b}));
+const bList = shuffle(PARTS).map(p=>({kind:'part', ...p}));
+bList.splice(Math.floor(bList.length/2), 0, {kind:'attn', id:'ATTN', img:'life_pet.jpg'});
+DATA.orderA = aSeq.map(x=>x.id).join('>');
+DATA.orderB = bList.map(x=>x.id).join('>');
+const TOTAL = aSeq.length + bList.length + 3;
+let step = 0;
+let itemNo = 0; const ITEMS = aSeq.length + bList.length;
+function prog(){ step++; $('#prog').style.width = Math.min(100, step/TOTAL*100)+'%'; }
+
+function scaleHTML(key, label, lo, hi){
+  let h = `<div class="q" data-k="${key}"><p>${label}</p><div class="scale">`;
+  for(let v=1; v<=7; v++) h += `<button type="button" data-v="${v}">${v}</button>`;
+  return h + (lo ? `</div><div class="ends"><span>1 ${lo}</span><span>7 ${hi}</span></div></div>` : `</div></div>`);
+}
+function itemQuestions(it){
+  if(it.kind==='attn') return [['attn','注意力檢查：本題請直接點選「2」','','']];
+  const keys = it.kind==='bundle' ? ['sexy','attr','prof','close','life'] : (it.face ? ['sexy','attr','prof'] : ['sexy','prof']);
+  return keys.map(k=>[k, ...SCALE[k]]);
+}
+function needAge(it){ return it.kind==='bundle' || (it.kind==='part' && it.face); }
+
+function renderItem(it, onDone){
+  show('#s-item');
+  $('#it-img').src = it.img;
+  $('#it-hint').textContent = it.kind==='bundle'
+    ? '這是一個社群帳號的頭像（上）與照片牆（下）。請依第一印象，評價帳號主人給您的整體感覺。'
+    : (it.kind==='attn' ? '請依題目指示作答。' : '請依第一印象評價這張照片。');
+  itemNo++; $('#cnt').textContent = `第 ${itemNo} / ${ITEMS} 張`;
+  const qs = itemQuestions(it);
+  let html = qs.map(q=>scaleHTML(...q)).join('');
+  $('#it-qs').innerHTML = html;
+  const row = $('#next-row');
+  row.innerHTML = (needAge(it) ? `<div class="q agebox" data-k="age"><p>人物大約幾歲？<b id="age-val">（請拖曳）</b></p><input type="range" min="15" max="65" step="1" value="40" id="age-in" class="untouched"><div class="ends"><span>15 歲</span><span>65 歲</span></div></div>` : '') + `<button class="btn" id="b-next">下一題</button>`;
+  row.className = needAge(it) ? 'row agerow' : 'row';
+  const ans = {}; const shownAt = performance.now();
+  const missing = () => { const m = qs.filter(q=>ans[q[0]]===undefined).map(q=>q[0]); if(needAge(it) && !(ans.age>=10 && ans.age<=80)) m.push('age'); return m; };
+  const check = () => { document.querySelectorAll('.q.miss').forEach(e=>{ if(ans[e.dataset.k]!==undefined && (e.dataset.k!=='age'||(ans.age>=10&&ans.age<=80))) e.classList.remove('miss'); }); };
+  $('#it-qs').querySelectorAll('.q[data-k] .scale').forEach(sc=>{
+    const k = sc.parentElement.dataset.k;
+    sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      sc.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+      ans[k] = +b.dataset.v; check();
+      const nx = sc.parentElement.nextElementSibling;
+      if(isMobile && nx && nx.classList.contains('q')) setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'center'}),150);
+    });
+  });
+  const ageIn = $('#age-in'); if(ageIn) ageIn.oninput = ()=>{ ans.age = +ageIn.value; ageIn.classList.remove('untouched'); $('#age-val').textContent = ' '+ageIn.value+' 歲'; check(); };
+  check();
+  $('#b-next').onclick = () => {
+    const m = missing();
+    if(m.length){ m.forEach(k=>document.querySelector(`.q[data-k="${k}"]`).classList.add('miss')); document.querySelector(`.q[data-k="${m[0]}"]`).scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    for(const k in ans) DATA[`${it.id}_${k}`] = ans[k];
+    DATA[`${it.id}_ms`] = Math.round(performance.now()-shownAt);
+    prog(); onDone();
+  };
+}
+function runSeq(seq, i, after){ if(i>=seq.length) return after(); renderItem(seq[i], ()=>runSeq(seq, i+1, after)); }
+
+function radioGate(name, btn, onChange){
+  document.querySelectorAll(`input[name=${name}]`).forEach(r=>r.onchange=()=>{ $(btn).disabled=false; onChange && onChange(r.value); });
+}
+
+$('#b-consent').onclick = ()=>{ DATA.consentAt=new Date().toISOString(); prog(); show('#s-screen'); };
+radioGate('prior', '#b-screen');
+$('#b-screen').onclick = ()=>{ DATA.prior = document.querySelector('input[name=prior]:checked').value; prog(); runSeq(aSeq, 0, ()=>show('#s-recog')); };
+radioGate('recog', '#b-recog', v=>$('#recog-name-box').classList.toggle('hide', v!=='yes'));
+$('#b-recog').onclick = ()=>{
+  DATA.recog = document.querySelector('input[name=recog]:checked').value;
+  DATA.recog_name = DATA.recog==='yes' ? $('#recog-name').value.trim() : '';
+  prog(); runSeq(bList, 0, ()=>show('#s-demo'));
+};
+const demoOk = ()=>['sex','age','ig'].every(n=>document.querySelector(`input[name=${n}]:checked`));
+['sex','age','ig'].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(r=>r.onchange=()=>{$('#b-demo').disabled=!demoOk();}));
+$('#b-demo').onclick = ()=>{
+  ['sex','age','ig'].forEach(n=>DATA['q_'+n]=document.querySelector(`input[name=${n}]:checked`).value);
+  DATA.attn_pass = DATA.ATTN_attn===2;
+  DATA.finishedAt = new Date().toISOString();
+  $('#prog').style.width='100%'; show('#s-done'); submit();
+};
+
+function submit(){
+  if(!ENDPOINT){
+    const blob = new Blob([JSON.stringify(DATA,null,1)],{type:'application/json'});
+    $('#done-msg').innerHTML = '（測試模式，未上傳）<a download="perception_'+DATA.pid+'.json" href="'+URL.createObjectURL(blob)+'">下載這份作答 JSON</a>';
+    window.__DATA = DATA; return;
+  }
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(DATA)})
+    .then(r=>{ $('#done-msg').textContent = r.ok ? '您的作答已送出，可以關閉此頁面。' : '傳送時發生問題，請稍候再按一次重新整理後重做，或聯絡研究者。'; })
+    .catch(()=>{ $('#done-msg').textContent = '傳送時發生問題，請檢查網路後重新整理頁面。'; });
+}
+</script>
+</body>
+</html>
